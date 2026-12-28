@@ -1,5 +1,5 @@
 name: MacQueue live diagnosis
-run-name: Inspect Swift job · first observation
+run-name: Inspect Swift job · first attempt complete
 on:
   push:
     branches: [demo/macqueue-report-20261228]
