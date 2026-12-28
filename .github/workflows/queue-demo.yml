@@ -1,0 +1,44 @@
+name: MacQueue Swift retry drill
+on:
+  push:
+    branches: [demo/macqueue-retry-20261228]
+permissions:
+  contents: read
+jobs:
+  independent:
+    name: Linux fixture check
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node macqueue.mjs demo --json > "$RUNNER_TEMP/result.json"
+      - run: jq -e '.confirmed == 7 and .recovered == 2' "$RUNNER_TEMP/result.json"
+  swift:
+    name: Swift package tests
+    runs-on: macos-15
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build QueueClock on macOS
+        working-directory: demo/QueueClock
+        run: |
+          sw_vers
+          swift --version
+          swift build
+      - name: Test with a controlled first-attempt outage
+        working-directory: demo/QueueClock
+        run: swift test
+  downstream:
+    name: Downstream smoke check
+    needs: swift
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm this job runs after Swift passes
+        run: |
+          test "${GITHUB_RUN_ATTEMPT}" -ge 2
+          echo "Swift check passed at ${GITHUB_SHA} on attempt ${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_STEP_SUMMARY"
