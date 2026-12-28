@@ -1,18 +1,21 @@
-![MacQueue 如何判断 macOS 构建是否真正启动](docs/assets/macqueue-cover.jpg)
+[![MacQueue 如何判断 macOS 构建是否真正启动](docs/assets/macqueue-cover.jpg)](https://stooooooop.github.io/gh-macqueue/?lang=zh)
 
-[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [English](README.md) · [下载离线版](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [命令行](#安装命令行扩展) · [Codex Skill](#安装-codex-skill) · [GitHub Action](#接入-github-action) · [MIT](LICENSE)
+[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [English](README.md) · [**在线体验**](https://stooooooop.github.io/gh-macqueue/?lang=zh) · [下载离线版](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [命令行](#安装命令行扩展) · [Codex Skill](#安装-codex-skill) · [GitHub Action](#接入-github-action) · [MIT](LICENSE)
 
 **Xcode 构建排了很久，最后被取消，连一行编译日志都没有。还值得重跑吗？**
 
 MacQueue 帮你排查 GitHub Actions 上的 macOS 构建。粘贴运行链接，它会逐次核对 Runner 分配情况、执行步骤和 Checks 批注，告诉你该继续等、检查哪次运行，还是值得预检一次重试。
 
-> **等了 15 分 01 秒，执行了 0 个步骤。** 我们的 [Swift 测试作业](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717/job/161731973889) 连编译器都没启动。定向重试一次后，同一提交的两项测试全部通过。[查看真实时间线和断言失败对照 →](docs/retry-drill.zh-CN.md)
+[![实测回放。首次等待 15 分 01 秒仍未拿到机器，手动重试后通过。对照组已运行测试并触发断言失败。](docs/assets/macqueue-zh.gif)](https://stooooooop.github.io/gh-macqueue/?lang=zh&case=retry)
+
+[**回放 Swift 重试**](https://stooooooop.github.io/gh-macqueue/?lang=zh&case=retry) · [对比测试失败](https://stooooooop.github.io/gh-macqueue/?lang=zh&case=test) · [查看运行记录与判断依据](docs/retry-drill.zh-CN.md)
 
 ## 先用一分钟试一下
 
-1. [下载单文件网页](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html)，双击打开即可离线回放。选择 orca 任务，比较四次尝试的证据。
-2. 粘贴公开仓库的运行链接，或把源码包里的 [Swift 演练快照](examples/swift-retry.json) 拖到页面。私有仓库可通过下方命令行生成本地快照。
-3. 展开每次尝试，核对步骤数、机器分配和批注。可导出 Markdown 报告，也可生成英文支持工单草稿。
+1. 打开[在线诊断页](https://stooooooop.github.io/gh-macqueue/?lang=zh)，无需注册或安装。点「Swift 重试成功」，展开第 1 次尝试，可看到等待 15 分 01 秒、步骤为零和未分配报错。同一提交手动重试后，两项测试均通过。
+2. 点「测试失败」看对照实验。这台 Intel Mac 有 6 个步骤记录，测试按设计触发断言失败，应先检查失败步骤。所有案例都是本地回放，不会重新运行 CI。
+3. 要查自己的公开项目，从 GitHub 仓库的 **Actions** 打开一次具体运行，复制带有 `/actions/runs/数字` 的链接，粘贴后点「开始诊断」。也可以用[演练运行链接](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717)。
+4. 私有项目或遇到 API 限流时，用 [GitHub CLI](#安装命令行扩展) 在本机生成快照，再拖入页面。可[下载单文件网页](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html)离线查看。右上角可切换中文和英文。
 
 | 看到的情况 | 建议 |
 | --- | --- |
@@ -26,13 +29,20 @@ MacQueue 帮你排查 GitHub Actions 上的 macOS 构建。粘贴运行链接，
 
 ## 安装命令行扩展
 
-已安装 Node.js 18+ 和 [GitHub CLI](https://cli.github.com/) 时，可在终端执行以下命令。
+安装 Node.js 18+ 和 [GitHub CLI](https://cli.github.com/)。先执行 `gh auth status`，若尚未登录，请运行 `gh auth login` 并选择 github.com。
 
 ```sh
-gh auth status
 gh extension install Stooooooop/gh-macqueue
-gh macqueue demo --json
+gh macqueue demo --lang zh
 ```
+
+示例中共有 3 个任务、10 次尝试，7 次未分配，2 个任务后来恢复。把下面的网址换成自己的运行链接，可以生成网页可读的快照。
+
+```sh
+gh macqueue scan "https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717" --out run.json --lang zh
+```
+
+命令行跟随系统语言。用 `--lang en` 或 `--lang zh` 指定本次语言，也可设置 `MACQUEUE_LANG=zh`。JSON 字段与状态码保持不变。已有扩展可执行 `gh extension upgrade macqueue`。
 
 也可以直接在解压后的项目根目录执行 `gh extension install .`，安装后需保留该目录。下文中的 `node macqueue.mjs` 均可换成 `gh macqueue`。首次使用可离线运行 `node macqueue.mjs demo`，无需安装扩展。
 
@@ -56,7 +66,7 @@ Skill 自带只读脚本，联网时仍需登录 GitHub CLI。它会给出证据
 ## 接入 GitHub Action
 
 1. 将 [docs/macqueue.yml](docs/macqueue.yml) 复制到目标仓库默认分支的 `.github/workflows/macqueue.yml`。
-2. 将 `workflows: ["CI"]` 中的 CI 改成需要监控的工作流顶层 `name`。正式使用时建议将 `@v1.1.0` 固定为审核过的完整提交 SHA。
+2. 将 `workflows: ["CI"]` 中的 CI 改成需要监控的工作流顶层 `name`。正式使用时建议将 `@v1.2.0` 固定为审核过的完整提交 SHA。
 3. 等待目标工作流结束，也可在 Actions 页手动启动诊断，填入本仓库的运行 ID。
 4. 打开 MacQueue diagnosis 的 Summary，查看当前结论、作业链接、步骤数和 Checks 覆盖情况。
 

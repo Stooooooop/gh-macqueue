@@ -17,7 +17,7 @@ function instant(s) {
 }
 function need(v, hint) { if (!v) throw new Error(hint); return v; }
 export function parseURL(raw) {
-  const bad = '请粘贴完整的 https://github.com/组织/仓库/actions/runs/数字 链接。';
+  const bad = pick('请粘贴完整的 https://github.com/组织/仓库/actions/runs/数字 链接。',"Paste a full GitHub run URL like https://github.com/OWNER/REPO/actions/runs/123.");
   const m = /^https:\/\/github\.com\/([^/?#]+\/[^/?#]+)\/actions\/runs\/(\d+)(?:\/(?:attempts\/\d+|jobs?\/\d+))?\/?(?:[?#]\S*)?$/i.exec(String(raw).trim());
   need(m && validRepo(m[1]) && number(m[2]), bad);
   return {repo:m[1], id:Number(m[2])};
@@ -42,7 +42,7 @@ function checks(annotations) {
   return {lost,capacity,other,correlation};
 }
 function job(raw,run,packed) {
-  need(number(raw?.id) && (!raw.run_id || number(raw.run_id)===run.id), '作业 ID 或所属运行不匹配。');
+  need(number(raw?.id) && (!raw.run_id || number(raw.run_id)===run.id), pick('作业 ID 或所属运行不匹配。',"The job ID is invalid or belongs to another run."));
   const labels = Array.isArray(raw.labels) ? raw.labels.slice(0,25).map(x=>clean(x,100)).filter(Boolean) : [];
   if (Array.isArray(raw.labels) && raw.labels.slice(25).some(t=>/^self-hosted$/i.test(clean(t))))
     labels[24]='self-hosted';
@@ -65,8 +65,8 @@ function job(raw,run,packed) {
     signal:['read','denied','partial','missing'].includes(signals)?signals:'missing'};
 }
 function runOf(raw, packed) {
-  need(validRepo(raw?.repo) && number(raw.id) && Array.isArray(raw.jobs),'快照需要合法的 owner/repo、运行 ID 和 jobs 列表。');
-  need(raw.jobs.length<=5000, '单条运行超过 5,000 个作业，需缩小范围。');
+  need(validRepo(raw?.repo) && number(raw.id) && Array.isArray(raw.jobs),pick('快照需要合法的 owner/repo、运行 ID 和 jobs 列表。',"Snapshots require a valid owner/repo, run ID and jobs array."));
+  need(raw.jobs.length<=5000, pick('单条运行超过 5,000 个作业，需缩小范围。',"Select a smaller run with at most 5,000 jobs."));
   const r={repo:raw.repo,id:number(raw.id),name:clean(raw.name)||'Workflow',event:clean(raw.event,48),
     sha:shaPattern.test(raw.sha)?raw.sha.toLowerCase():'',status:clean(raw.status,32),conclusion:clean(raw.conclusion,32),
     attempt:number(raw.attempt),created_at:instant(raw.created_at),partial:raw.partial===true};
@@ -79,16 +79,27 @@ function runOf(raw, packed) {
 }
 export function unpack(data) {
   const packed=data?.schema===schema;
-  need(packed || data?.schema===undefined,'暂不支持此格式版本。');
+  need(packed || data?.schema===undefined,pick('暂不支持此格式版本。',"Unsupported snapshot version. Use a snapshot saved with --out, rather than a --json summary."));
   const list= data?.runs || (data?.jobs && data.repo ? [data] : null);
-  need(Array.isArray(list) && list.length>0 && list.length<=100,'请选择 MacQueue 快照，或包含 repo、id、jobs 的 JSON。');
+  need(Array.isArray(list) && list.length>0 && list.length<=100,pick('请选择 MacQueue 快照，或包含 repo、id、jobs 的 JSON。',"Choose a MacQueue snapshot or JSON containing repo, id and jobs. The limit is 100 runs."));
   const runs=list.map(raw=>runOf(raw,packed));
-  need(new Set(runs.map(x=>urlOf(x).toLowerCase())).size===runs.length, '快照中有重复运行，请去重后重试。');
+  need(new Set(runs.map(x=>urlOf(x).toLowerCase())).size===runs.length, pick('快照中有重复运行，请去重后重试。',"Remove duplicate runs from the snapshot."));
   return {schema,runs};
 }
 
-export const names={lost:'未分配',suspect:'待核实',other:'其他原因',failure:'执行后失败',interrupted:'执行中止',
+const zhStates={lost:'未分配',suspect:'待核实',other:'其他原因',failure:'执行后失败',interrupted:'执行中止',
   ok:'通过',running:'执行中',waiting:'等候中',skip:'已跳过',unknown:'信息不足',recovered:'已恢复'};
+const enStates={lost:'No runner',suspect:'Check evidence',other:'Other cause',failure:'Step failure',
+  interrupted:'Interrupted',ok:'Passed',running:'Running',waiting:'Waiting',skip:'Skipped',
+  unknown:'Incomplete',recovered:'Recovered'};
+
+// One language per viewer or CLI invocation. Keep JSON fields and decision codes stable.
+export let names=zhStates;
+export function setLanguage(lang) {
+  names=/^en(?:[-_]|$)/i.test(lang) ? enStates : zhStates;
+}
+export function pick(zh,en) { return names===enStates ? en : zh; }
+
 export function classify(j) {
   if (j.conclusion==='skipped') return 'skip';
   if (['queued','pending','requested','waiting'].includes(j.status)) return 'waiting';
@@ -111,7 +122,7 @@ export function seconds(j) {
 export function duration(s) {
   if (s==null) return '—';
   const m=Math.floor(s/60);
-  return ((m?m+' 分 ':'')+(s%60 || !m ? s%60+' 秒':'')).trim();
+  return ((m?m+pick(' 分 ',"m "):'')+(s%60 || !m ? s%60+pick(' 秒',"s"):'')).trim();
 }
 export function analyze(data) {
   const lanes=[];
@@ -150,34 +161,34 @@ export function analyze(data) {
     unknown:lanes.filter(l=>['suspect','unknown'].includes(l.state)).length};
 }
 export function advice(l) {
-  if (l.ambiguous) return '作业重名或尝试序号不完整。已拆开显示，请到 GitHub 核对矩阵。';
-  if (l.state==='recovered') return '同一运行的后续尝试已经通过。无需再次触发，保留记录用于排查复发。';
-  if (l.state==='lost' && l.lost>1) return '同一任务多次未分配。暂停重复提交，将记录发给 GitHub 支持，或评估相同架构的备用机。';
-  if (l.state==='lost') return '没有步骤执行。先核对同批失败和下游任务，确认无发布副作用后，可考虑单次重试。';
-  if (l.state==='failure'||l.state==='interrupted') return '已有步骤记录，先检查第一个异常步骤和取消原因。不要按未分配故障处理。';
-  if (l.state==='suspect'||l.state==='unknown') return '证据不足。核对 Runner 字段、步骤和 Checks 批注，同时排除手动取消、并发限制和账单问题。';
-  if (l.state==='waiting'||l.state==='running') return '任务尚未结束。检查并发占用、审批和标签，再刷新结果。';
-  if (l.state==='skip') return '检查上游依赖与触发条件。跳过的作业不计入未分配。';
-  if (l.state==='ok') return '该作业已通过，无需处理。';
-  return '核对审批、并发、余额或手工取消等其他原因。此作业不计入未分配。';
+  if (l.ambiguous) return pick('作业重名或尝试序号不完整。已拆开显示，请到 GitHub 核对矩阵。',"Job names overlap or attempt numbers are missing. Check the separate matrix jobs on GitHub.");
+  if (l.state==='recovered') return pick('同一运行的后续尝试已经通过。无需再次触发，保留记录用于排查复发。',"A later attempt passed. Stop retrying and keep this record in case the issue returns.");
+  if (l.state==='lost' && l.lost>1) return pick('同一任务多次未分配。暂停重复提交，将记录发给 GitHub 支持，或评估相同架构的备用机。',"Several attempts failed to get a runner. Pause retries and review this evidence with GitHub Support or look for another runner with the same architecture.");
+  if (l.state==='lost') return pick('没有步骤执行。先核对同批失败和下游任务，确认无发布副作用后，可考虑单次重试。',"No steps ran. Check other failures and all downstream jobs. Consider a single retry only if every affected step is safe to repeat.");
+  if (l.state==='failure'||l.state==='interrupted') return pick('已有步骤记录，先检查第一个异常步骤和取消原因。不要按未分配故障处理。',"GitHub recorded steps. Inspect the first failed step or the reason for cancellation before retrying.");
+  if (l.state==='suspect'||l.state==='unknown') return pick('证据不足。核对 Runner 字段、步骤和 Checks 批注，同时排除手动取消、并发限制和账单问题。',"Evidence is incomplete. Check runner assignment, steps and Checks annotations. Look for manual cancellation, concurrency or billing issues.");
+  if (l.state==='waiting'||l.state==='running') return pick('任务尚未结束。检查并发占用、审批和标签，再刷新结果。',"This job is still active. Check concurrency, approvals and labels, then scan again.");
+  if (l.state==='skip') return pick('检查上游依赖与触发条件。跳过的作业不计入未分配。',"Review upstream dependencies and trigger conditions. Skipped jobs are excluded from acquisition failures.");
+  if (l.state==='ok') return pick('该作业已通过，无需处理。',"The job passed. No action needed.");
+  return pick('核对审批、并发、余额或手工取消等其他原因。此作业不计入未分配。',"Check approvals, concurrency, billing and manual cancellations. No runner acquisition failure was confirmed.");
 }
 
 export async function scan(raw, get, progress=()=>{}, limit=30) {
   const {repo,id}=parseURL(raw);
   const root='repos/'+repo+'/', path=root+'actions/runs/'+id;
-  progress('读取运行信息…');
+  progress(pick('读取运行信息…',"Reading run details…"));
   const meta=await get(path);
-  need(number(meta.id)===id && meta.repository?.full_name?.toLowerCase()===repo.toLowerCase(),'仓库与响应不一致，请检查地址是否已迁移。');
+  need(number(meta.id)===id && meta.repository?.full_name?.toLowerCase()===repo.toLowerCase(),pick('仓库与响应不一致，请检查地址是否已迁移。',"The repository or run ID differs from the URL. Check whether the project moved."));
   let rows=[],total=0,partial=false;
   for(let p=1;p<=50;p++){
-    progress('读取所有尝试 · 第 '+p+' 页');
+    progress(pick('读取所有尝试 · 第 ',"Reading attempts · page ")+p+pick(' 页',""));
     const page=await get(path+'/jobs?filter=all&per_page=100&page='+p);
-    need(Array.isArray(page.jobs) && Number.isSafeInteger(page.total_count) && page.total_count>=0,'GitHub 作业列表格式异常。');
+    need(Array.isArray(page.jobs) && Number.isSafeInteger(page.total_count) && page.total_count>=0,pick('GitHub 作业列表格式异常。',"Unexpected jobs response from GitHub."));
     if(p>1 && total!==page.total_count) partial=true;
     total=page.total_count;
-    need(total<=5000,'超过 5,000 条作业，请缩小运行范围。');
+    need(total<=5000,pick('超过 5,000 条作业，请缩小运行范围。',"This run exceeds the limit of 5,000 jobs."));
     for (const j of page.jobs) {
-      need(number(j.run_id)===id,'GitHub 返回了其他运行的作业。');
+      need(number(j.run_id)===id,pick('GitHub 返回了其他运行的作业。',"GitHub returned a job from a different run."));
       if ((j.head_sha && j.head_sha!==meta.head_sha) || (j.labels?.length>25) || (j.name?.length>220)) partial=true;
       rows.push(j);
     }
@@ -197,10 +208,10 @@ export async function scan(raw, get, progress=()=>{}, limit=30) {
     const prefix='https://api.github.com/'+root+'check-runs/';
     const checkID=typeof uri==='string' && uri.toLowerCase().startsWith(prefix.toLowerCase()) && number(uri.slice(prefix.length));
     if(!checkID)continue;
-    progress('核对 Checks 批注 · '+(++fetched)+' / '+Math.min(limit,candidates.length));
+    progress(pick('核对 Checks 批注 · ',"Checking annotations · ")+(++fetched)+' / '+Math.min(limit,candidates.length));
     try {
       const ann=await get(root+'check-runs/'+checkID+'/annotations?per_page=100');
-      need(Array.isArray(ann),'批注格式不正确。');
+      need(Array.isArray(ann),pick('批注格式不正确。',"Invalid annotations response."));
       Object.assign(j,checks(ann),{signal:ann.length>=100?'partial':'read'});
     } catch(e) {
       if (e.name==='AbortError')throw e;
@@ -212,17 +223,17 @@ export async function scan(raw, get, progress=()=>{}, limit=30) {
 }
 export function checkRetry(run,jid,now=Date.now()) {
   const j=run.jobs.find(j=>j.id===number(jid));
-  if (!j || !macJob(j) || classify(j)!=='lost') return '未满足确认未分配的全部条件';
-  if (run.partial || run.jobs.some(o=>!o.run_attempt||o.run_attempt>run.attempt)) return '此次采集不完整';
+  if (!j || !macJob(j) || classify(j)!=='lost') return pick('未满足确认未分配的全部条件',"No confirmed runner acquisition failure for this job.");
+  if (run.partial || run.jobs.some(o=>!o.run_attempt||o.run_attempt>run.attempt)) return pick('此次采集不完整',"Incomplete job data.");
   if (run.jobs.some(o=>o.id!==j.id && o.name===j.name &&
-      JSON.stringify([...o.labels].sort())===JSON.stringify([...j.labels].sort()))) return '同名矩阵作业无法区分';
-  if (run.status!=='completed' || run.conclusion!=='failure') return '工作流尚未结束，或结论不是失败';
-  if (run.attempt!==1 || j.run_attempt!==1) return '仅允许首次运行后的单次重试';
-  if (!run.sha || run.event!=='push') return '仅受理已知提交的 push 运行';
-  if (!run.created_at || now-Date.parse(run.created_at)>86400000*30 || now<Date.parse(run.created_at)) return '运行时间缺失或超出重试范围';
-  if (run.jobs.some(o=>o.id!==j.id && (o.status!=='completed'||!['success','skipped','neutral'].includes(o.conclusion)))) return '还有其他失败、取消或未完成的作业';
+      JSON.stringify([...o.labels].sort())===JSON.stringify([...j.labels].sort()))) return pick('同名矩阵作业无法区分',"Ambiguous matrix job name.");
+  if (run.status!=='completed' || run.conclusion!=='failure') return pick('工作流尚未结束，或结论不是失败',"A completed, failed workflow is required.");
+  if (run.attempt!==1 || j.run_attempt!==1) return pick('仅允许首次运行后的单次重试',"Only the first attempt is eligible for one retry.");
+  if (!run.sha || run.event!=='push') return pick('仅受理已知提交的 push 运行',"A push run with a known commit is required.");
+  if (!run.created_at || now-Date.parse(run.created_at)>86400000*30 || now<Date.parse(run.created_at)) return pick('运行时间缺失或超出重试范围',"The run timestamp is missing or outside the retry window.");
+  if (run.jobs.some(o=>o.id!==j.id && (o.status!=='completed'||!['success','skipped','neutral'].includes(o.conclusion)))) return pick('还有其他失败、取消或未完成的作业',"Other jobs failed, were cancelled or are unfinished.");
   const sensitive=/(deploy|publish|release|notari[zs]|codesign|signing|production|upload|distribut|发布|部署|签名|推送|上线|发版)/i;
-  if (sensitive.test(run.name)||run.jobs.some(o=>sensitive.test(o.name))) return '可能涉及发布、部署等操作';
+  if (sensitive.test(run.name)||run.jobs.some(o=>sensitive.test(o.name))) return pick('可能涉及发布、部署等操作',"Possible release or deployment. Review the workflow manually.");
   return '';
 }
 export function cliPlan(r,j) {
@@ -246,15 +257,17 @@ export function ticket(l) {
     ].join('\n')),'',
     l.lost?'Could you check runner acquisition for the job IDs above? No workflow step was recorded for the affected attempts.':'Please review the job evidence above. A runner acquisition failure is not confirmed.'].join('\n');
 }
-export function report(data,source='本地快照') {
+export function report(data,source=pick('本地快照',"Local snapshot")) {
   const a=analyze(data);
-  return ['# MacQueue · macOS 作业诊断','',source,'',
-    data.runs.length+' 条运行，'+a.lanes.length+' 个任务，'+a.count+' 次尝试。确认未分配 '+a.lost+' 次，涉及 '+a.affected+' 个任务，其中 '+a.recovered+' 个后续通过。',
-    '可计时的未分配尝试合计 '+duration(a.wait)+'（'+a.timed+'/'+a.lost+'）。这是作业创建至结束的累计经过时间，可能重叠，不能换算成账单或人力损失。',
-    '识别范围为带标准 macos-* 或 xcode-* 版本标签的作业，不含显式 self-hosted。快照仅反映采集时状态。分享前请检查仓库名、作业名和 SHA。',
-    '', '## 按标签核对', '', '| 标签 | 任务 | 尝试 | 确认未分配 | 后续通过的任务 |', '|---|---:|---:|---:|---:|',
+  return [pick('# MacQueue · macOS 作业诊断',"# MacQueue · macOS job diagnosis"),'',source,'',
+    pick(data.runs.length+' 条运行，'+a.lanes.length+' 个任务，'+a.count+' 次尝试。确认未分配 '+a.lost+' 次，涉及 '+a.affected+' 个任务，其中 '+a.recovered+' 个后续通过。',
+      'Runs '+data.runs.length+' · Jobs '+a.lanes.length+' · Attempts '+a.count+' · Confirmed acquisition failures '+a.lost+' · Affected jobs '+a.affected+' · Recovered jobs '+a.recovered),
+    pick('可计时的未分配尝试合计 '+duration(a.wait)+'（'+a.timed+'/'+a.lost+'）。这是作业创建至结束的累计经过时间，可能重叠，不能换算成账单或人力损失。',
+      'Elapsed time for recorded failures '+duration(a.wait)+' ('+a.timed+'/'+a.lost+'). Intervals may overlap and do not measure billed minutes or developer time.'),
+    pick('识别范围为带标准 macos-* 或 xcode-* 版本标签的作业，不含显式 self-hosted。快照仅反映采集时状态。分享前请检查仓库名、作业名和 SHA。',"Includes supported macos-* and xcode-* labels and excludes explicit self-hosted jobs. This is a point-in-time snapshot. Check repository and job names and commit IDs before sharing."),
+    '', pick('## 按标签核对',"## Runner labels"), '', pick('| 标签 | 任务 | 尝试 | 确认未分配 | 后续通过的任务 |',"| Label | Jobs | Attempts | No runner | Recovered jobs |"), '|---|---:|---:|---:|---:|',
     ...byLabel(a).map(t=>'| '+literal(t.label)+' | '+t.count+' | '+t.tries+' | '+t.lost+' | '+t.recovered+' |'),
-    '仅反映所选记录。尝试包括跳过和未结束的作业，不用于推算全站可用性。','',
+    pick('仅反映所选记录。尝试包括跳过和未结束的作业，不用于推算全站可用性。',"Only the selected records are included. Counts include skipped and unfinished attempts and cannot establish platform availability."),'',
     ...a.lanes.map(l=>['## '+names[l.state]+' · '+literal(l.run.repo),advice(l),'',ticket(l),''].join('\n'))].join('\n');
 }
 
@@ -268,12 +281,12 @@ export function byLabel(summary) {
   return [...labels.values()].sort((a,b)=>b.lost-a.lost);
 }
 export async function audit(repo,limit,get,progress=()=>{},now=Date.now()){
-  need(validRepo(repo)&&number(limit)&&Number(limit)<=30,'请指定 owner/repo 以及 1–30 的 --limit。');
+  need(validRepo(repo)&&number(limit)&&Number(limit)<=30,pick('请指定 owner/repo 以及 1–30 的 --limit。',"Specify owner/repo and a --limit between 1 and 30."));
   const since=new Date(now-30*86400000).toISOString().replace(/\.\d+Z$/,'Z');
   const list=await get('repos/'+repo+'/actions/runs?status=completed&per_page='+Number(limit)+'&created='+encodeURIComponent('>='+since));
-  need(Array.isArray(list.workflow_runs),'无法识别运行列表。');
+  need(Array.isArray(list.workflow_runs),pick('无法识别运行列表。',"Unexpected workflow run list."));
   const ids=[...new Set(list.workflow_runs.map(r=>number(r.id)).filter(Boolean))].slice(0,Number(limit));
-  need(ids.length>0,'最近 30 天没有已结束的运行。');
+  need(ids.length>0,pick('最近 30 天没有已结束的运行。',"No completed runs in the last 30 days."));
   const runs=[];
   for (const id of ids) {
     progress('['+(runs.length+1)+'/'+ids.length+'] '+repo+' #'+id);

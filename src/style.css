@@ -29,3 +29,27 @@ dialog{padding:0;width:min(560px,94vw);max-height:87vh;color:var(--ink);box-shad
 @media(max-width:740px){.head{height:57px}.brand{font-size:21px}.brand svg{width:30px}.tagline,nav span,.pattern{display:none}.hero{padding:20px 15px 16px;margin-top:15px;border-radius:12px}.hero p{font-size:13px;margin-bottom:12px}h1{font-size:23px}.hero form{display:grid;grid-template-columns:1fr 1fr;gap:9px}.address{display:contents}.address>.icon{display:none}.address input{grid-column:1/-1;border-radius:7px;background:white;padding:10px 11px}.address input:focus{box-shadow:0 0 0 3px #71c9b9}.primary,.import{font-size:13px;padding:10px 6px}.hint{margin-top:10px}.bar{margin-top:19px;flex-wrap:wrap;gap:7px}.tools{gap:9px}.tools button{font-size:12px;padding:6px}.tools .icon{width:14px}.stats{grid-template-columns:1fr 1fr;padding:0}.stat{padding:12px}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.stat:nth-child(3){border-left:none}.stat b,#stats .waitnum{font-size:25px;line-height:34px}.stat .sub{font-size:11px}.stat small{font-size:13px;margin:0 2px}.split{display:flex;flex-direction:column;align-items:stretch}.notice{font-size:11px;margin-bottom:12px}.job{padding-top:13px;padding-bottom:13px}.steps{font-size:11px}.steps i{width:8px}.cardhead{min-height:52px;padding-top:10px;padding-bottom:10px}.legend{font-size:11px}footer{font-size:11px}#detail{scroll-margin-top:12px}}
 @media(max-width:520px){.tools{margin-left:0;flex-basis:100%}.tools #report{margin-left:auto}.badge{font-size:10px}.hero p{font-size:12px}h2{font-size:18px}.steps .times{margin-left:6px}.steps code{font-size:11px}.controls a{margin-left:0}}
 table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px;margin-bottom:14px;font-variant-numeric:tabular-nums}td,th{padding:10px 7px;border-bottom:1px solid var(--line)}th{font-size:12px;background:#edf5f2;font-weight:550}th:first-child,td:first-child{text-align:left}.tools{flex-wrap:wrap}@media(max-width:520px){.tools{gap:5px}.tools button{padding:6px 5px}}
+
+/* Language and sample controls */
+.head nav{gap:16px}
+.star,.switch{border:1px solid #cadad7;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:570}
+.star{background:#11383b;color:white;border-color:#11383b;gap:6px}
+.star:hover{background:#1e5553;text-decoration:none}
+.star .icon{stroke:#9ceac5}
+.switch{min-width:65px}
+.examples{display:flex;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap}
+.examples strong{font-size:13px;margin-right:6px}
+.examples button{font-size:13px;border-radius:20px;padding:6px 14px}
+.examples button[aria-pressed=true]{border-color:#9bcfbd;background:#def3e9;color:#0a513d}
+.examples a{margin-left:auto;font-size:13px}
+.examples a:after{content:'↗'}
+.examples+.bar,.bar{margin-top:18px}
+#privacy{font-weight:400;color:var(--muted)}
+:lang(en) .stat{padding-inline:17px}
+#subtitle{max-width:65%}
+#mode{white-space:normal}
+.steps code{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:1000px){.bar{flex-wrap:wrap}.tools{gap:7px}.examples button{padding:5px 10px}.examples strong{margin:0}.head nav{gap:10px}}
+@media(max-width:740px){#subtitle{max-width:100%}.head nav{gap:7px}.star,.switch{font-size:12px;padding:5px 9px;min-width:0}.head nav .icon{display:none}.examples{gap:6px;margin-top:12px}.examples strong{display:none}.examples button,.examples a{font-size:12px}.examples a{margin-left:3px}.examples button{white-space:normal}.bar{row-gap:10px}.tools{flex-basis:100%;margin-left:0}#report{margin-left:auto}:lang(en) .stat{padding-inline:12px}}
+@media(max-width:520px){.head{gap:4px}.brand{gap:5px;font-size:19px}.brand svg{width:26px}.examples a{display:none}.examples{display:grid;grid-template-columns:repeat(3,1fr)}.examples button{height:100%;padding:6px 3px;border-radius:8px;font-size:11px}.head nav{gap:5px}.switch,.star{padding:6px 7px}.tools{gap:4px}.tools button{font-size:11px}.tools .icon{display:none}.evidence{gap:5px}.evidence .state{font-size:11px}.statline{line-height:1.3}nav button.text{font-size:12px}.controls button{white-space:normal}.hero form{grid-template-columns:repeat(2,minmax(0,1fr))}footer button{margin-left:0}}
+@media(max-width:374px){.brand svg{display:none}.head nav{gap:3px}.tools #report{margin-left:0}.tools{justify-content:space-between}.cardhead{flex-wrap:wrap}.state{white-space:normal}.job .state{flex-shrink:0}}

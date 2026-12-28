@@ -69,3 +69,42 @@ test('anonymous API through the inline form, handling bad links, rate limits and
   assert.equal($('title').textContent,'org/a');assert.equal(calls.length,3);assert.ok(calls.every(x=>x[1]==='omit'));
   $('plan').onclick();assert.match($('draft').value,/--job 5/);assert.ok(!$('draft').value.includes('--execute'));
 });
+
+test('both hosted and offline builds contain the same standalone viewer',async()=>{
+  const online=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
+  assert.equal(online,html);
+  assert.doesNotMatch(online,/<script[^>]+src=|<link[^>]+stylesheet/i);
+  assert.match(online,/connect-src https:\/\/api\.github\.com;/);
+});
+test('both cases and help render in English, then switch back with the current snapshot intact',()=>{
+  const {$,context}=boot();
+  $('language').onclick();
+  assert.equal($('language').textContent,'中文');
+  assert.match($('stats').innerHTML,/Recovered/);
+  $('retryCase').onclick();
+  assert.match($('detail').innerHTML,/15m 1s/);
+  assert.match($('detail').innerHTML,/acquisition error found/);
+  assert.match($('detail').innerHTML,/Recovered/);
+  assert.doesNotMatch($('detail').innerHTML,/[\u4E00-\u9FFF]/);
+  $('compare').onclick();assert.match($('body').innerHTML,/Recovered/);$('close').onclick();
+  $('help').onclick();assert.match($('body').innerHTML,/private repositories/i);$('close').onclick();
+  $('testCase').onclick();assert.match($('detail').innerHTML,/Step failure/);
+  assert.match($('detail').innerHTML,/Steps 6/);
+  assert.equal(vm.runInContext('summary.lost',context),0);
+  $('language').onclick();
+  assert.match($('detail').innerHTML,/执行后失败/);
+  assert.match($('detail').innerHTML,/161746287665/);
+});
+test('locale switching preserves imported data without sending it to GitHub',async()=>{
+  const {$,context}=boot();
+  const raw=readFileSync(new URL('../examples/swift-retry.json',import.meta.url),'utf8');
+  await $('file').onchange({target:{files:[{size:raw.length,text:async()=>raw}]}});
+  const before=vm.runInContext('JSON.stringify(snapshot)',context);
+  $('language').onclick();
+  assert.equal($('mode').textContent,'Local snapshot');
+  assert.equal(vm.runInContext('JSON.stringify(snapshot)',context),before);
+  assert.match($('detail').innerHTML,/Recovered/);
+  $('url').value='https://bad.invalid';
+  await $('lookup').onsubmit({preventDefault(){}});
+  assert.match($('issues').textContent,/full GitHub run URL/);
+});

@@ -18,7 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: node build.mjs
-      - run: git diff --exit-code -- MacQueue.html skills/macqueue/scripts/macqueue.mjs
+      - run: git diff --exit-code -- MacQueue.html docs/index.html skills/macqueue/scripts/macqueue.mjs
       - run: node --test tests/*.test.mjs
       - run: python3 tests/terminal-retry.py
       - run: ./gh-macqueue demo --json

@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Find out why a GitHub Actions macOS or Xcode job failed. Try real examples, inspect a public run or open a local snapshot in English or Chinese.">
+<meta property="og:title" content="MacQueue · Did your macOS job ever start?">
+<meta property="og:image" content="https://stooooooop.github.io/gh-macqueue/assets/macqueue-cover.jpg">
+<meta property="og:description" content="Check runner assignment, job steps and retries in GitHub Actions. Try a real Swift incident without signing in.">
 <title>MacQueue · macOS 构建诊断</title>
 <style>/*CSS*/</style>
 </head>
@@ -26,8 +30,10 @@
 <header><div class="frame head">
   <div class="brand"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103437"/><g fill="none" stroke="#94edc7" stroke-width="3" stroke-linecap="round"><path d="M7 11h7m-7 6h10M7 23h5"/><path stroke="white" d="m18 21 3 3 7-10"/></g></svg>MacQueue</div>
   <span class="tagline">GitHub Actions</span>
-  <nav><span><svg class="icon"><use href="#i-lock"/></svg>本地分析 · 页面只读</span>
+  <nav><span><svg class="icon"><use href="#i-lock"/></svg><span id="readonly">本地分析 · 页面只读</span></span>
     <button class="text" id="help"><svg class="icon"><use href="#i-help"/></svg>使用指南</button>
+    <button class="switch" id="language" type="button" lang="en">English</button>
+    <a class="star" target="_blank" rel="noopener noreferrer" href="https://github.com/Stooooooop/gh-macqueue" aria-label="MacQueue on GitHub"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.7 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.7 6.6-.9z"/></svg> GitHub</a>
   </nav>
 </div></header>
 <main class="frame">
@@ -44,8 +50,8 @@
       <circle cx="411" cy="29" r="19" fill="#9de6c6" opacity=".13"/><circle cx="411" cy="29" r="12" fill="#9de6c6"/><path d="m406 29 4 4 6-8" stroke="#103437" stroke-width="2.3"/>
       </g>
     </svg>
-    <h1>macOS 构建诊断</h1>
-    <p>查清任务有没有拿到 Runner，回看每次重试的结果。</p>
+    <h1 id="heroTitle">macOS 构建诊断</h1>
+    <p id="subtitle">查清任务有没有拿到 Runner，回看每次重试的结果。</p>
     <form id="lookup" novalidate>
       <div class="address"><svg class="icon"><use href="#i-link"/></svg>
         <input id="url" aria-label="GitHub Actions 运行链接" type="url" spellcheck="false" autocomplete="off" placeholder="粘贴 GitHub Actions 运行链接，例如 https://github.com/owner/repo/actions/runs/…">
@@ -56,6 +62,13 @@
     <input type="file" accept=".json,application/json" hidden multiple id="file">
     <div class="hint" id="hint" role="status">公开仓库可直接查询，私有仓库请拖入本地快照。<button class="text" id="how">如何生成快照</button></div>
   </section>
+  <div class="examples" role="group" aria-label="Examples / 示例">
+    <strong id="tryTitle">试用案例</strong>
+    <button id="public" type="button">公开记录</button>
+    <button id="retryCase" type="button">Swift 重试成功</button>
+    <button id="testCase" type="button">测试失败</button>
+    <a id="guide" target="_blank" rel="noopener noreferrer" href="https://github.com/Stooooooop/gh-macqueue/blob/main/docs/retry-drill.zh-CN.md">案例复盘</a>
+  </div>
   <div id="issues" role="alert" hidden></div>
   <div class="bar"><h2 id="title"></h2><span class="badge" id="mode"></span><div class="tools">
     <button id="demo" class="text" hidden>返回案例</button>
@@ -66,14 +79,14 @@
   <div class="stats" id="stats"></div>
   <div id="notice" class="notice"></div>
   <div class="split">
-    <section class="card" id="listcard"><div class="cardhead"><h3>任务列表</h3><span id="count"></span><select aria-label="筛选任务" id="filter"></select></div>
+    <section class="card" id="listcard"><div class="cardhead"><h3 id="listTitle">任务列表</h3><span id="count"></span><select aria-label="筛选任务" id="filter"></select></div>
     <div id="list"></div>
     <div id="legend" class="legend"></div></section>
     <section aria-live="polite" class="card" id="detail"></section>
   </div>
-  <footer><span>MacQueue 1.1</span>仅在主动查询时访问 GitHub API，不读取构建日志。<button id="policy" class="text">诊断规则</button></footer>
+  <footer><span>MacQueue 1.2</span><span id="privacy">仅在主动查询时访问 GitHub API，不读取构建日志。</span><a href="https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html" id="offline">下载离线版</a><button id="policy" class="text">诊断规则</button></footer>
 </main>
-<dialog id="modal"><div class="cardhead"><h3 id="modalTitle"></h3><button class="text close" aria-label="关闭" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="cardhead"><h3 id="modalTitle"></h3><button class="text close" aria-label="关闭" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>/*SCRIPT*/</script>
 </body></html>

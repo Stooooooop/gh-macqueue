@@ -56,3 +56,29 @@ test('reject unexpected execution flags, ambiguous options and mixed JSON output
     ['retry','--execute','--execute'],['install-skill'],['inspect',example,'--limit','10']])
     assert.equal(invoke(d,cli,...args).status,1);
 });
+
+test('locale flags and environment change human output but leave machine results unchanged',async t=>{
+  const d=await temp(t);
+  const en=invoke(d,cli,'--lang','en','demo','--md','report.md');
+  const zh=invoke(d,cli,'demo','--lang=zh');
+  assert.equal(en.status,0,en.stderr);
+  assert.match(en.stdout,/Recovered jobs 2/);
+  assert.doesNotMatch(en.stdout,/[\u4E00-\u9FFF]/);
+  assert.match(zh.stdout,/2 个恢复/);
+  assert.doesNotMatch(await readFile(join(d,'report.md'),'utf8'),/[\u4E00-\u9FFF]/);
+  assert.match(invoke(d,cli,'help','--lang','en').stdout,/Read-only/);
+  for(const lang of ['zh','en']){
+    const env={...process.env,MACQUEUE_LANG:lang};
+    const result=spawnSync(process.execPath,[cli,'demo'],{cwd:d,env,encoding:'utf8'});
+    assert.match(result.stdout,lang==='en'?/Recovered jobs 2/:/2 个恢复/);
+  }
+  assert.equal(invoke(d,cli,'--lang','zh','demo','--json').stdout,
+    invoke(d,cli,'demo','--json','--lang','en').stdout);
+  assert.equal(invoke(d,cli,'demo','--lang','ja').status,1);
+  assert.equal(invoke(d,cli,'--lang','zh','demo','--lang=en').status,1);
+  assert.match(invoke(d,cli,'scan','bad','--lang=en').stderr,/full GitHub run URL/);
+  assert.match(invoke(d,cli,'scan','bad','--lang=zh').stderr,/请粘贴/);
+  const portable=join(root,'skills/macqueue/scripts/macqueue.mjs');
+  assert.match(invoke(d,portable,'demo','--lang','zh').stdout,/2 个恢复/);
+  assert.match(invoke(d,portable,'demo','--lang','en').stdout,/Recovered jobs 2/);
+});

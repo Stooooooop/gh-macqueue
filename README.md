@@ -1,21 +1,19 @@
-![MacQueue — Did your macOS job ever start?](docs/assets/macqueue-cover.jpg)
+[![MacQueue · Did your macOS job ever start?](docs/assets/macqueue-cover.jpg)](https://stooooooop.github.io/gh-macqueue/?lang=en)
 
-[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [简体中文](README.zh-CN.md) · [Download viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [Try the CLI](#github-cli) · [Codex skill](#codex) · [GitHub Action](#github-action) · [MIT](LICENSE)
+[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [简体中文](README.zh-CN.md) · [**Live demo**](https://stooooooop.github.io/gh-macqueue/?lang=en) · [Download viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [Try the CLI](#github-cli) · [Codex skill](#codex) · [GitHub Action](#github-action) · [MIT](LICENSE)
 
 **MacQueue diagnoses macOS runner failures in GitHub Actions.** When an Xcode build sits in the queue and gets cancelled with no logs, paste the run URL. MacQueue checks runner assignment, steps and Checks annotations across attempts, then tells you whether to wait, inspect a step or consider a single retry.
 
-> **15 minutes, 1 second. Zero steps.** Our [Swift test job](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717/job/161731973889) never reached the compiler. One targeted rerun on the same commit passed both tests. [See the timeline and the failing control →](docs/retry-drill.md)
+[![Swift case replay. The first attempt waited 15m 01s without a runner. A manual rerun passed. A separate test failed by design.](docs/assets/macqueue-en.gif)](https://stooooooop.github.io/gh-macqueue/?lang=en&case=retry)
+
+[**Replay the Swift retry**](https://stooooooop.github.io/gh-macqueue/?lang=en&case=retry) · [Compare a failed test](https://stooooooop.github.io/gh-macqueue/?lang=en&case=test) · [See the run timeline](docs/retry-drill.md)
 
 ## Try it in one minute
 
-[Download the standalone viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html), open it locally and select a job to compare its attempts. The demo works offline. The terminal walkthrough below requires Node.js 18+ and an authenticated [GitHub CLI](https://cli.github.com/).
-
-```sh
-gh extension install Stooooooop/gh-macqueue
-gh macqueue scan https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717 --json
-```
-
-To replay the same incident without GitHub access, run `node macqueue.mjs inspect examples/swift-retry.json --json` from the [extracted source](https://github.com/Stooooooop/gh-macqueue/archive/refs/heads/main.zip). The offline viewer and CLI messages are in Chinese. The Action and JSON state codes are in English.
+1. [Open MacQueue](https://stooooooop.github.io/gh-macqueue/?lang=en) without installing anything or signing in. Select **Swift retry** and expand attempt 1. GitHub recorded zero steps and a runner acquisition error after 15m 01s. A manual rerun passed both tests on the same commit.
+2. Select **Failed test**. The Intel Mac recorded six steps and hit a deliberate assertion failure. Inspect the failed step first. These replays never trigger CI.
+3. To check your own public job, open **Actions** in a repository and select a run. Paste the URL containing `/actions/runs/` and click **Diagnose**. You can also copy [our public run URL](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717).
+4. For private repositories or rate limits, [create a local snapshot](#github-cli) and drop it into the page. [Download the viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) to work offline. Switch between English and Chinese in the header.
 
 | What you see | What MacQueue checks | Next step |
 | --- | --- | --- |
@@ -29,13 +27,20 @@ No build log uploads, hosted dashboard or model API keys. The viewer, skill and 
 
 ## GitHub CLI
 
-Install [GitHub CLI](https://cli.github.com/) and Node.js 18+. Sign in to github.com using an account that can read Actions and Checks for the target repository.
+Install [GitHub CLI](https://cli.github.com/) and Node.js 18+. Sign in to github.com using an account that can read Actions and Checks for the target repository. Check `gh auth status` and run `gh auth login` if needed.
 
 ```sh
-gh auth status
 gh extension install Stooooooop/gh-macqueue
-gh macqueue demo --json
+gh macqueue demo --lang en
 ```
+
+Expect 3 jobs across 10 attempts, with 7 acquisition failures and 2 recovered jobs. To produce a snapshot for the viewer, replace this example URL with your own run.
+
+```sh
+gh macqueue scan "https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717" --out run.json
+```
+
+Use `--lang en` or `--lang zh` to override the system locale. Set `MACQUEUE_LANG=en` for a persistent default. JSON fields and state codes stay the same. Upgrade an existing install with `gh extension upgrade macqueue`.
 
 From a local checkout you can instead run `gh extension install .` in the repository root. The local installation points at that folder. Or replace `gh macqueue` with `node macqueue.mjs` in the examples below.
 
@@ -102,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Stooooooop/gh-macqueue@v1.1.0
+      - uses: Stooooooop/gh-macqueue@v1.2.0
         id: diagnosis
 ```
 

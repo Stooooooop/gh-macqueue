@@ -1,6 +1,6 @@
 # Security and privacy
 
-MacQueue supports github.com. It does not operate a hosted service. Local HTML analysis, the bundled demo and snapshot inspection require no network. An explicit public lookup in the viewer sends anonymous GET requests to api.github.com. The CLI uses the user's GitHub CLI authentication. Never put a token in an input URL, snapshot, chat message or issue.
+MacQueue supports github.com. The online viewer is a static GitHub Pages site. The browser loads the page from GitHub, then processes examples and imports locally. The only preference stored by the viewer is your language. You can use the downloaded HTML offline if you prefer. Local HTML analysis, the bundled demo and snapshot inspection require no network. An explicit public lookup in the viewer sends anonymous GET requests to api.github.com. The CLI uses the user's GitHub CLI authentication. Never put a token in an input URL, snapshot, chat message or issue.
 
 ## Access boundaries
 
