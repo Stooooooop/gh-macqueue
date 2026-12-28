@@ -1,0 +1,200 @@
+{
+  "schema": "macqueue/1",
+  "runs": [
+    {
+      "repo": "mo-lin-yuan/webcodex",
+      "id": 49347871134,
+      "sha": "0474f7903c5a665de761d8439f267d181e761b11",
+      "partial": true,
+      "attempt": 4,
+      "jobs": [
+        {
+          "id": 151860806804,
+          "name": "test-macos-desktop (darwin-arm64, macos-15, arm64, aarch64-apple-darwin)",
+          "run_attempt": 1,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "signal": "read",
+          "lost": true,
+          "capacity": true,
+          "other": false
+        },
+        {
+          "id": 151877831853,
+          "name": "test-macos-desktop (darwin-arm64, macos-15, arm64, aarch64-apple-darwin)",
+          "run_attempt": 2,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "signal": "read",
+          "lost": true,
+          "capacity": true,
+          "other": false
+        },
+        {
+          "id": 152392343910,
+          "name": "test-macos-desktop (darwin-arm64, macos-15, arm64, aarch64-apple-darwin)",
+          "run_attempt": 3,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "signal": "read",
+          "lost": true,
+          "capacity": true,
+          "other": false
+        },
+        {
+          "id": 152424015961,
+          "name": "test-macos-desktop (darwin-arm64, macos-15, arm64, aarch64-apple-darwin)",
+          "run_attempt": 4,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "created_at": "2026-12-15T09:42:47Z",
+          "completed_at": "2026-12-15T09:57:48Z",
+          "signal": "read",
+          "lost": true,
+          "capacity": true,
+          "other": false
+        }
+      ]
+    },
+    {
+      "repo": "gentslava/orca",
+      "id": 50160034936,
+      "sha": "",
+      "partial": true,
+      "attempt": 4,
+      "jobs": [
+        {
+          "id": 154706637347,
+          "name": "macos",
+          "run_attempt": 1,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "created_at": "2026-12-17T21:58:23Z",
+          "completed_at": "2026-12-17T22:13:24Z",
+          "signal": "read",
+          "lost": true,
+          "capacity": false,
+          "other": false
+        },
+        {
+          "id": 154720080790,
+          "name": "macos",
+          "run_attempt": 2,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "created_at": "2026-12-17T22:18:55Z",
+          "completed_at": "2026-12-17T22:33:57Z",
+          "signal": "read",
+          "lost": true,
+          "capacity": false,
+          "other": false
+        },
+        {
+          "id": 154730393492,
+          "name": "macos",
+          "run_attempt": 3,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "signal": "missing",
+          "lost": false,
+          "capacity": false,
+          "other": false
+        },
+        {
+          "id": 154740294185,
+          "name": "macos",
+          "run_attempt": 4,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 22,
+          "signal": "missing",
+          "lost": false,
+          "capacity": false,
+          "other": false
+        }
+      ]
+    },
+    {
+      "repo": "linksplatform/Collections.Methods",
+      "id": 47393290327,
+      "sha": "3d5d77c7afe4d78b97dba7d2b4b6f7cbc5e4feac",
+      "partial": true,
+      "attempt": 2,
+      "jobs": [
+        {
+          "id": 145252178714,
+          "name": "test (macos-appleclang)",
+          "run_attempt": 1,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "created_at": "2026-12-04T18:01:49Z",
+          "completed_at": "2026-12-04T18:17:41Z",
+          "signal": "read",
+          "lost": true,
+          "capacity": false,
+          "other": false
+        },
+        {
+          "id": 145262705290,
+          "name": "test (macos-appleclang)",
+          "run_attempt": 2,
+          "labels": [
+            "xcode-27"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 9,
+          "signal": "missing",
+          "lost": false,
+          "capacity": false,
+          "other": false
+        }
+      ]
+    }
+  ]
+}

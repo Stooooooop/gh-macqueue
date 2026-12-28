@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>MacQueue · macOS 构建诊断</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6m-5 1 4-4a4 4 0 0 1 6 6l-3 3M14 14l-4 4a4 4 0 0 1-6-6l3-3" transform="translate(0 0)"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="i-import" viewBox="0 0 24 24"><path d="M3 14v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M12 15V3M6 9l6-6 6 6"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 15v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4M12 15V3M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+</svg>
+<header><div class="frame head">
+  <div class="brand"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103437"/><g fill="none" stroke="#94edc7" stroke-width="3" stroke-linecap="round"><path d="M7 11h7m-7 6h10M7 23h5"/><path stroke="white" d="m18 21 3 3 7-10"/></g></svg>MacQueue</div>
+  <span class="tagline">GitHub Actions</span>
+  <nav><span><svg class="icon"><use href="#i-lock"/></svg>本地分析 · 页面只读</span>
+    <button class="text" id="help"><svg class="icon"><use href="#i-help"/></svg>使用指南</button>
+  </nav>
+</div></header>
+<main class="frame">
+  <section class="hero" id="drop">
+    <svg class="pattern" aria-hidden="true" viewBox="0 0 460 160" fill="none">
+      <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#bedadb" opacity=".29"/></pattern></defs>
+      <rect width="460" height="160" fill="url(#dots)"/>
+      <g stroke-linecap="round" stroke-width="1.6">
+      <path d="M-20 68H448M175 68c36 0 28-39 67-39h206M75 68c33 0 35 37 65 37h332" stroke="#699597" stroke-dasharray="3 6"/>
+      <path d="M85 68h78c32 0 26 37 59 37h54c41 0 29-76 72-76h74" stroke="#97e4c4"/>
+      <g stroke="#97e4c4" fill="#204747"><circle cx="85" cy="68" r="5"/><circle cx="153" cy="68" r="5"/><circle cx="278" cy="105" r="5"/><circle cx="352" cy="29" r="5"/></g>
+      <g stroke="#799d9d" fill="#153d3f"><circle cx="140" cy="105" r="5"/><circle cx="257" cy="68" r="5"/><circle cx="350" cy="105" r="5"/><circle cx="238" cy="29" r="5"/></g>
+      <circle cx="219" cy="105" r="12" fill="#3b3e31" stroke="#edb875"/><path d="M219 99v7m0 4h.1" stroke="#ffcd89" stroke-width="2.2"/>
+      <circle cx="411" cy="29" r="19" fill="#9de6c6" opacity=".13"/><circle cx="411" cy="29" r="12" fill="#9de6c6"/><path d="m406 29 4 4 6-8" stroke="#103437" stroke-width="2.3"/>
+      </g>
+    </svg>
+    <h1>macOS 构建诊断</h1>
+    <p>查清任务有没有拿到 Runner，回看每次重试的结果。</p>
+    <form id="lookup" novalidate>
+      <div class="address"><svg class="icon"><use href="#i-link"/></svg>
+        <input id="url" aria-label="GitHub Actions 运行链接" type="url" spellcheck="false" autocomplete="off" placeholder="粘贴 GitHub Actions 运行链接，例如 https://github.com/owner/repo/actions/runs/…">
+        <button class="primary" type="submit" id="scan">开始诊断 <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+      <button type="button" class="import" id="upload"><svg class="icon"><use href="#i-import"/></svg>导入 JSON</button>
+    </form>
+    <input type="file" accept=".json,application/json" hidden multiple id="file">
+    <div class="hint" id="hint" role="status">公开仓库可直接查询，私有仓库请拖入本地快照。<button class="text" id="how">如何生成快照</button></div>
+  </section>
+  <div id="issues" role="alert" hidden></div>
+  <div class="bar"><h2 id="title"></h2><span class="badge" id="mode"></span><div class="tools">
+    <button id="demo" class="text" hidden>返回案例</button>
+    <button id="compare" class="text">标签对比</button>
+    <button id="json" class="text"><svg class="icon"><use href="#i-down"/></svg>保存快照</button>
+    <button id="report"><svg class="icon"><use href="#i-down"/></svg>导出报告</button>
+  </div></div>
+  <div class="stats" id="stats"></div>
+  <div id="notice" class="notice"></div>
+  <div class="split">
+    <section class="card" id="listcard"><div class="cardhead"><h3>任务列表</h3><span id="count"></span><select aria-label="筛选任务" id="filter"></select></div>
+    <div id="list"></div>
+    <div id="legend" class="legend"></div></section>
+    <section aria-live="polite" class="card" id="detail"></section>
+  </div>
+  <footer><span>MacQueue 1.1</span>仅在主动查询时访问 GitHub API，不读取构建日志。<button id="policy" class="text">诊断规则</button></footer>
+</main>
+<dialog id="modal"><div class="cardhead"><h3 id="modalTitle"></h3><button class="text close" aria-label="关闭" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*SCRIPT*/</script>
+</body></html>

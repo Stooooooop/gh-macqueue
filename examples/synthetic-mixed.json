@@ -1,0 +1,118 @@
+{
+  "repo": "example/macqueue-demo",
+  "id": 8801,
+  "partial": true,
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "name": "CI · synthetic example",
+  "jobs": [
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88011,
+      "name": "UI test",
+      "labels": [
+        "macos-15"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runner_name": "",
+      "runner_id": 0,
+      "steps": [],
+      "annotations": [
+        {
+          "message": "The job was not acquired by Runner of type hosted even after multiple attempts."
+        }
+      ],
+      "created_at": "2026-12-15T12:00:00Z",
+      "completed_at": "2026-12-15T12:15:02Z"
+    },
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88012,
+      "name": "Device tests",
+      "labels": [
+        "xcode-27"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 133,
+      "steps": [
+        {
+          "name": "Set up job"
+        },
+        {
+          "name": "Run tests"
+        }
+      ]
+    },
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88013,
+      "name": "Package build",
+      "labels": [
+        "macos-26"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "steps": [],
+      "annotations": [
+        {
+          "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+        }
+      ]
+    },
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88014,
+      "name": "Style check",
+      "labels": [
+        "macos-15"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 11,
+      "steps": [
+        {}
+      ]
+    },
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88015,
+      "name": "Web test",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 111,
+      "steps": [
+        {}
+      ]
+    },
+    {
+      "run_id": 8801,
+      "run_attempt": 1,
+      "id": 88016,
+      "name": "Pull request build",
+      "labels": [
+        "macos-latest"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "steps": [],
+      "annotations": [
+        {
+          "message": "Canceling since a higher priority waiting request exists."
+        }
+      ]
+    }
+  ]
+}

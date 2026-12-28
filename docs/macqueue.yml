@@ -1,0 +1,27 @@
+# Copy to .github/workflows/macqueue.yml on your default branch.
+# Replace "CI" with the top-level name of the workflow you want to monitor.
+name: MacQueue diagnosis
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: GitHub Actions run ID in this repository
+        required: true
+        type: string
+permissions:
+  actions: read
+  checks: read
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # For production, pin this reference to a reviewed full commit SHA.
+      - uses: Stooooooop/gh-macqueue@main
+        id: macqueue
+        with:
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}

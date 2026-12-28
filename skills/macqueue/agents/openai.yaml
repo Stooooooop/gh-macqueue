@@ -1,0 +1,4 @@
+interface:
+  display_name: "MacQueue"
+  short_description: "Diagnose and recover stalled macOS jobs on GitHub Actions"
+  default_prompt: "Use $macqueue to diagnose this GitHub Actions run and explain whether a single macOS job can be retried."

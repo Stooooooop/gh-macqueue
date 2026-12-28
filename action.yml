@@ -1,0 +1,31 @@
+name: MacQueue
+description: Diagnose macOS runner acquisition failures and suggest a safe next step. Read-only.
+author: Stooooooop
+branding:
+  icon: activity
+  color: green
+inputs:
+  run-id:
+    description: Numeric GitHub Actions run ID in the current repository
+    required: false
+    default: ${{ github.event.workflow_run.id }}
+  token:
+    description: GitHub token with Actions and Checks read access
+    required: false
+    default: ${{ github.token }}
+outputs:
+  decision:
+    description: preflight, review, inspect-steps, wait, recovered, clear, incomplete or out-of-scope
+  confirmed:
+    description: Attempts with confirmed runner acquisition failure
+  active:
+    description: Tasks whose latest observed attempt has a confirmed acquisition failure
+  recovered:
+    description: Tasks that later passed after a confirmed acquisition failure
+  uncertain:
+    description: Tasks whose latest attempt has insufficient evidence
+  candidate-job-id:
+    description: Job ID eligible for local preflight, empty otherwise
+runs:
+  using: node24
+  main: action.cjs
