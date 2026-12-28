@@ -1,43 +1,44 @@
-name: CI
-on: [push, pull_request]
+name: MacQueue Swift test control
+on:
+  push:
+    branches: [demo/macqueue-intel-20261228]
 permissions:
   contents: read
 jobs:
-  test:
+  independent:
+    name: Linux fixture check
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      matrix:
-        node: [18, 22, 24]
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          package-manager-cache: false
-      - run: node build.mjs
-      - run: git diff --exit-code -- MacQueue.html skills/macqueue/scripts/macqueue.mjs
-      - run: node --test tests/*.test.mjs
-      - run: ./gh-macqueue demo --json
-  action-smoke:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-      checks: read
+      - run: node macqueue.mjs demo --json > "$RUNNER_TEMP/result.json"
+      - run: jq -e '.confirmed == 7 and .recovered == 2' "$RUNNER_TEMP/result.json"
+  swift:
+    name: Swift package tests
+    runs-on: macos-15-intel
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./
-        id: diagnosis
-        with:
-          run-id: ${{ github.run_id }}
-      - name: Confirm this Linux-only run has no macOS jobs
-        env:
-          DECISION: ${{ steps.diagnosis.outputs.decision }}
-        run: test "$DECISION" = out-of-scope
+      - name: Build QueueClock on macOS
+        working-directory: demo/QueueClock
+        run: |
+          sw_vers
+          swift --version
+          swift build
+      - name: Test with a controlled first-attempt outage
+        working-directory: demo/QueueClock
+        run: swift test
+  downstream:
+    name: Downstream smoke check
+    needs: swift
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm this job runs after Swift passes
+        run: |
+          test "${GITHUB_RUN_ATTEMPT}" -ge 2
+          echo "Swift check passed at ${GITHUB_SHA} on attempt ${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_STEP_SUMMARY"
