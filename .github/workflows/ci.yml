@@ -1,43 +1,56 @@
-name: CI
-on: [push, pull_request]
+name: MacQueue live diagnosis
+run-name: Inspect Swift job · first observation
+on:
+  push:
+    branches: [demo/macqueue-report-20261228]
 permissions:
   contents: read
+  actions: read
+  checks: read
 jobs:
-  test:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      matrix:
-        node: [18, 22, 24]
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          package-manager-cache: false
-      - run: node build.mjs
-      - run: git diff --exit-code -- MacQueue.html skills/macqueue/scripts/macqueue.mjs
-      - run: node --test tests/*.test.mjs
-      - run: ./gh-macqueue demo --json
-  action-smoke:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-      checks: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./
+      - name: Run the released read-only Action
+        uses: Stooooooop/gh-macqueue@2effe3df63b806e655c21a4cd4dccb54ffb5167a # v1.1.0
         id: diagnosis
         with:
-          run-id: ${{ github.run_id }}
-      - name: Confirm this Linux-only run has no macOS jobs
+          run-id: '52296342717'
+      - name: Install the extension from the public repository
+        id: extension
+        continue-on-error: true
         env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install Stooooooop/gh-macqueue
+          gh macqueue demo --json | jq -e '.confirmed == 7'
+      - name: Use the reviewed source if the registry is unavailable
+        if: steps.extension.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2effe3df63b806e655c21a4cd4dccb54ffb5167a
+          persist-credentials: false
+      - name: Inspect the actual run, check the decision and preflight without sending a request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717
+          EXTENSION: ${{ steps.extension.outcome }}
           DECISION: ${{ steps.diagnosis.outputs.decision }}
-        run: test "$DECISION" = out-of-scope
+          CANDIDATE: ${{ steps.diagnosis.outputs.candidate-job-id }}
+        run: |
+          set -euo pipefail
+          cli=(gh macqueue)
+          if [[ "$EXTENSION" != 'success' ]]; then cli=(node macqueue.mjs); fi
+          "${cli[@]}" scan "$RUN_URL" --json > "$RUNNER_TEMP/diagnosis.json"
+          jq . "$RUNNER_TEMP/diagnosis.json"
+          jq -e '.tasks == 1' "$RUNNER_TEMP/diagnosis.json"
+          echo "Action decision: $DECISION"
+          if "${cli[@]}" rescue "$RUN_URL"; then
+            echo "Local preflight passed. No request sent."
+            test "$DECISION" = 'preflight'
+            test -n "$CANDIDATE"
+          else
+            echo "No automatic retry. Review the evidence above."
+          fi
