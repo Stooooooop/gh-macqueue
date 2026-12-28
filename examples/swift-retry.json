@@ -1,0 +1,139 @@
+{
+  "schema": "macqueue/1",
+  "runs": [
+    {
+      "repo": "Stooooooop/gh-macqueue",
+      "id": 52296342717,
+      "name": "MacQueue Swift retry drill",
+      "event": "push",
+      "sha": "92da04ae253cce0cd5adfe66d8bbd03282d165d8",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 2,
+      "created_at": "2026-12-28T12:36:32.000Z",
+      "partial": false,
+      "jobs": [
+        {
+          "id": 161731973889,
+          "name": "Swift package tests",
+          "run_attempt": 1,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "cancelled",
+          "bound": "no",
+          "stepCount": 0,
+          "created_at": "2026-12-28T12:36:32.000Z",
+          "started_at": "2026-12-28T12:36:32.000Z",
+          "completed_at": "2026-12-28T12:51:33.000Z",
+          "lost": true,
+          "capacity": true,
+          "other": false,
+          "correlation": "",
+          "signal": "read"
+        },
+        {
+          "id": 161731974261,
+          "name": "Linux fixture check",
+          "run_attempt": 1,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 6,
+          "created_at": "2026-12-28T12:36:33.000Z",
+          "started_at": "2026-12-28T12:36:39.000Z",
+          "completed_at": "2026-12-28T12:36:44.000Z",
+          "lost": false,
+          "capacity": false,
+          "other": false,
+          "correlation": "",
+          "signal": "missing"
+        },
+        {
+          "id": 161740092826,
+          "name": "Downstream smoke check",
+          "run_attempt": 1,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "status": "completed",
+          "conclusion": "skipped",
+          "bound": "unknown",
+          "stepCount": 0,
+          "created_at": "2026-12-28T12:51:34.000Z",
+          "started_at": "2026-12-28T12:51:34.000Z",
+          "completed_at": "2026-12-28T12:51:33.000Z",
+          "lost": false,
+          "capacity": false,
+          "other": false,
+          "correlation": "",
+          "signal": "missing"
+        },
+        {
+          "id": 161744771028,
+          "name": "Swift package tests",
+          "run_attempt": 2,
+          "labels": [
+            "macos-15"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 6,
+          "created_at": "2026-12-28T13:00:19.000Z",
+          "started_at": "2026-12-28T13:10:23.000Z",
+          "completed_at": "2026-12-28T13:11:04.000Z",
+          "lost": false,
+          "capacity": false,
+          "other": false,
+          "correlation": "",
+          "signal": "missing"
+        },
+        {
+          "id": 161744774851,
+          "name": "Linux fixture check",
+          "run_attempt": 2,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 6,
+          "created_at": "2026-12-28T13:00:20.000Z",
+          "started_at": "2026-12-28T12:36:39.000Z",
+          "completed_at": "2026-12-28T12:36:44.000Z",
+          "lost": false,
+          "capacity": false,
+          "other": false,
+          "correlation": "",
+          "signal": "missing"
+        },
+        {
+          "id": 161750890081,
+          "name": "Downstream smoke check",
+          "run_attempt": 2,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "bound": "yes",
+          "stepCount": 3,
+          "created_at": "2026-12-28T13:11:04.000Z",
+          "started_at": "2026-12-28T13:11:14.000Z",
+          "completed_at": "2026-12-28T13:11:16.000Z",
+          "lost": false,
+          "capacity": false,
+          "other": false,
+          "correlation": "",
+          "signal": "missing"
+        }
+      ]
+    }
+  ]
+}

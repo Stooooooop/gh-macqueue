@@ -9,9 +9,12 @@ Use Node.js 18+ and a current GitHub CLI for live tests. No dependency installat
 ```sh
 node build.mjs
 node --test tests/*.test.mjs
+python3 tests/terminal-retry.py
 ./gh-macqueue demo --json
 node skills/macqueue/scripts/macqueue.mjs inspect examples/synthetic-mixed.json --json
 ```
+
+The optional interactive CLI tests use Python 3 on macOS or Linux. The pseudo-terminal has an isolated home and a local command recorder. No GitHub token is needed.
 
 Commit generated changes to `MacQueue.html` and `skills/macqueue/scripts/macqueue.mjs` with their source changes. Do not edit those files by hand. The CI workflow checks regeneration and runs offline tests. A push also exercises the local Action against the Linux-only run using a read-only token.
 

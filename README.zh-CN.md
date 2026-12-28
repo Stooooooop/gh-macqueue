@@ -1,25 +1,28 @@
-# MacQueue 1.1
+![MacQueue 如何判断 macOS 构建是否真正启动](docs/assets/macqueue-cover.jpg)
 
-[下载最新版本](https://github.com/Stooooooop/gh-macqueue/releases/latest) · [English](README.md) · [完整工作流示例](docs/macqueue.yml) · [判断规则及案例来源](docs/evidence.md) · [MIT](LICENSE)
+[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [English](README.md) · [下载离线版](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [命令行](#安装命令行扩展) · [Codex Skill](#安装-codex-skill) · [GitHub Action](#接入-github-action) · [MIT](LICENSE)
 
-面向 GitHub Actions 的本地 macOS 构建诊断工具。它读取作业和检查批注，把未分配机器、实际执行异常、其他取消和证据不足的任务分开。无需安装服务或申请大模型密钥。
+**Xcode 构建排了很久，最后被取消，连一行编译日志都没有。还值得重跑吗？**
 
-| 使用场景 | 入口 |
-| --- | --- |
-| 打开就看，不想安装 | 下载 [MacQueue.html](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) 后双击打开 |
-| 日常排查自己的构建 | 安装 GitHub CLI 扩展，运行 `gh macqueue scan` |
-| 在对话中排查 | 安装 [Codex Skill](skills/macqueue/SKILL.md) 后调用 `$macqueue` |
-| 每次 CI 结束后自动给建议 | 复制 [Action 工作流](docs/macqueue.yml) |
-| 一个作业未分配，想判断能否重试 | 执行 `gh macqueue rescue` 做只读预检 |
+MacQueue 帮你排查 GitHub Actions 上的 macOS 构建。粘贴运行链接，它会逐次核对 Runner 分配情况、执行步骤和 Checks 批注，告诉你该继续等、检查哪次运行，还是值得预检一次重试。
+
+> **等了 15 分 01 秒，执行了 0 个步骤。** 我们的 [Swift 测试作业](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717/job/161731973889) 连编译器都没启动。定向重试一次后，同一提交的两项测试全部通过。[查看真实时间线和断言失败对照 →](docs/retry-drill.zh-CN.md)
 
 ## 先用一分钟试一下
 
-1. 双击 **MacQueue.html**，也可以用近期版本的 Chrome、Edge、Firefox 或 Safari 打开。不要在仅显示源码的文本预览器里操作。页面启动时不访问网络。
-2. 默认示例是 3 个公开案例的节选。点第二行 orca，逐项展开尝试，第三次缺少那次明确报错的完整证据，第四次已经通过。试用「标签对比」「生成工单」「导出报告」。
-3. 把 `examples/synthetic-mixed.json` 拖到页面。它是虚构的混合故障样例，有 6 个作业，其中 5 个符合 Mac 标签，恰好 1 个确认未分配。示例仓库和作业链接不指向真实项目。点「返回案例」可重置。
-4. 分析实际任务时，粘贴公开仓库的 GitHub Actions 运行链接，点「开始诊断」。例如 [公开运行](https://github.com/gnawbit/tabretake/actions/runs/49755664546)。链接即使指向某次尝试或某个作业，也会查询整条运行。远端记录可能被修改、过期或删除。
+1. [下载单文件网页](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html)，双击打开即可离线回放。选择 orca 任务，比较四次尝试的证据。
+2. 粘贴公开仓库的运行链接，或把源码包里的 [Swift 演练快照](examples/swift-retry.json) 拖到页面。私有仓库可通过下方命令行生成本地快照。
+3. 展开每次尝试，核对步骤数、机器分配和批注。可导出 Markdown 报告，也可生成英文支持工单草稿。
 
-页面只向 api.github.com 发送匿名 GET 请求，不要粘贴令牌。离线导入、分析、报告和工单预览不上传数据。导出在浏览器下载目录。工单是可供核对、复制的英文草稿，程序不会发帖或联系支持团队。请先核查是否包含不宜公开的仓库名、作业名、提交 ID、关联 ID 及时间。
+| 看到的情况 | 建议 |
+| --- | --- |
+| 任务仍在排队 | 查看并发、审批和 Runner 标签，等待最终结果。 |
+| 没有分配机器、步骤为零，且 Checks 明确报告领取失败 | [预检一次重试](#手工重试的边界)，先核对下游影响。 |
+| 已记录编译或测试步骤 | 检查第一个出错的步骤。 |
+| 步骤为空，但缺少 Checks 证据 | 核对读取权限和取消原因，暂不重试。 |
+| 同一任务后来通过 | 已恢复，保留时间记录即可。 |
+
+网页只在你主动查询时向 GitHub 发送匿名读取请求。无需上传日志或提供大模型密钥。分享导出文件前，请先检查仓库名、作业名、提交 ID 和关联 ID。
 
 ## 安装命令行扩展
 
@@ -76,7 +79,7 @@ Action 在 Linux 上运行，不拉取被检查工作流的源码或产物，无
 node macqueue.mjs demo
 node macqueue.mjs inspect examples/synthetic-mixed.json --md mixed.md
 gh auth status
-node macqueue.mjs scan "https://github.com/gnawbit/tabretake/actions/runs/49755664546" --out one.json
+node macqueue.mjs scan "https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717" --out one.json
 node macqueue.mjs audit OWNER/REPO --limit 10 --out recent.json --md recent.md
 node macqueue.mjs watch RUN_URL --out final.json
 ```
@@ -107,6 +110,13 @@ node macqueue.mjs retry RUN_URL --job JOB_ID --sha FULL_SHA
 - 按同一运行、作业名和标签集合匹配尝试，遇到尝试号缺失或同一轮重名则拆开。已恢复表示该次运行中此前出现过确认未分配，而最后一次观察到的作业已通过。没有执行线程级追踪，不承诺推断平台故障根因。
 - 每条运行最多 5,000 条作业。网页和重试预检最多检查 30 个候选，命令行采集和 Action 最多 100 个。单作业只读取前 100 条批注，达到上限时保守降级。遇到 GitHub 匿名限流、CORS 限制或私有仓库，请使用已登录的命令行采集。没有网络时仍可查看自带案例和已有快照。
 - 工具不会分配新机器、缩短 GitHub 队列、绕过质量检查或计算实际账单。
+
+## 案例与反馈
+
+- [三个公开案例](examples/public-cases.json)展示了 10 次尝试中的 7 次分配失败，有 2 个任务在后续尝试中通过。[查看数据来源和限制](docs/evidence.md#sample-provenance)。
+- [混合故障示例](examples/synthetic-mixed.json)中有 5 个符合条件的任务，只有 1 个确认未分配，适合练习如何区分相似故障。
+
+如果它帮你判断了该不该重跑，可以点个 **Star**，方便下次找到。有误判时欢迎带着公开运行链接或脱敏示例[提交 Issue](https://github.com/Stooooooop/gh-macqueue/issues/new)。请勿上传私有日志和访问令牌。
 
 ## 开发和复测
 

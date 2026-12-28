@@ -1,29 +1,31 @@
-# MacQueue
+![MacQueue — Did your macOS job ever start?](docs/assets/macqueue-cover.jpg)
 
-**Did the macOS runner ever start?** MacQueue checks GitHub Actions jobs, attempts and Checks annotations before you spend time debugging a build that never ran.
+[![CI](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/gh-macqueue/actions/workflows/ci.yml?query=branch%3Amain) · [简体中文](README.zh-CN.md) · [Download viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) · [Try the CLI](#github-cli) · [Codex skill](#codex) · [GitHub Action](#github-action) · [MIT](LICENSE)
 
-[Latest downloads](https://github.com/Stooooooop/gh-macqueue/releases/latest) · [简体中文](README.zh-CN.md) · [Action example](docs/macqueue.yml) · [Codex skill](skills/macqueue/SKILL.md) · [Evidence and limits](docs/evidence.md) · [MIT](LICENSE)
+**MacQueue diagnoses macOS runner failures in GitHub Actions.** When an Xcode build sits in the queue and gets cancelled with no logs, paste the run URL. MacQueue checks runner assignment, steps and Checks annotations across attempts, then tells you whether to wait, inspect a step or consider a single retry.
 
-| Your situation | Start here |
-| --- | --- |
-| One cancelled macOS job with no logs | `gh macqueue scan "$RUN_URL" --json` |
-| Recurring Xcode delays across workflows | `gh macqueue audit OWNER/REPO --limit 10 --md recent.md` |
-| A failed workflow needs triage on every run | Add the [read-only GitHub Action](#github-action) |
-| You want the result in your own language | [Install the Codex skill](#codex) |
-| You have a snapshot or want an offline demo | Download [MacQueue.html](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) and open it locally |
+> **15 minutes, 1 second. Zero steps.** Our [Swift test job](https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717/job/161731973889) never reached the compiler. One targeted rerun on the same commit passed both tests. [See the timeline and the failing control →](docs/retry-drill.md)
 
 ## Try it in one minute
 
-From an extracted source archive, use Node.js 18 or newer. No package install or login is needed for the demo.
+[Download the standalone viewer](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html), open it locally and select a job to compare its attempts. The demo works offline. The terminal walkthrough below requires Node.js 18+ and an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-node macqueue.mjs demo --json
-node macqueue.mjs inspect examples/synthetic-mixed.json --json
+gh extension install Stooooooop/gh-macqueue
+gh macqueue scan https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717 --json
 ```
 
-The [public reconstruction](examples/public-cases.json) covers 3 tasks and 10 attempts. Seven attempts failed to acquire a runner. Two tasks later passed and one remained unresolved at the end of the sample. The [synthetic example](examples/synthetic-mixed.json) has one confirmed failure among five supported tasks. Both are partial examples.
+To replay the same incident without GitHub access, run `node macqueue.mjs inspect examples/swift-retry.json --json` from the [extracted source](https://github.com/Stooooooop/gh-macqueue/archive/refs/heads/main.zip). The offline viewer and CLI messages are in Chinese. The Action and JSON state codes are in English.
 
-The standalone HTML viewer and human-readable CLI messages are in Chinese. The CLI provides stable English JSON field names and state codes. The Action writes an English summary.
+| What you see | What MacQueue checks | Next step |
+| --- | --- | --- |
+| A job is still queued | The latest attempt is waiting | Check concurrency, labels and approvals. |
+| “The job was not acquired by Runner of type hosted even after multiple attempts” | Empty steps, no assigned runner and a matching Checks annotation | Review [one job and its dependents](#preflight-a-single-job). |
+| Xcode or a test step appears in the log | A runner recorded steps | Inspect the first failing step. |
+| Cancelled with no readable annotation | The evidence is incomplete | Check permissions and the Checks tab. |
+| The same job passed later | An earlier acquisition failure was followed by success | Stop retrying and keep the timeline. |
+
+No build log uploads, hosted dashboard or model API keys. The viewer, skill and Action only read from GitHub. The CLI requires explicit terminal confirmation for a rerun.
 
 ## GitHub CLI
 
@@ -114,6 +116,13 @@ Open **Actions → MacQueue diagnosis → Summary**. The Action uses the current
 | `candidate-job-id` | Job ID eligible for local preflight, otherwise empty |
 
 A successful Action means that analysis ran. Read the decision before taking any further action. Missing Checks evidence can produce `incomplete`. A run that cannot be read fails the Action. MacQueue cannot create runner capacity or control the GitHub queue.
+
+## More examples
+
+- [Public case replay](examples/public-cases.json) covers 3 tasks and 10 attempts. Seven attempts failed to acquire a runner and two tasks later passed. [Sources and limits](docs/evidence.md#sample-provenance).
+- [Mixed synthetic fixture](examples/synthetic-mixed.json) includes five supported tasks, one confirmed acquisition failure and several lookalikes.
+
+If MacQueue helped you decide whether to rerun a build, **star the repository** to find it again. If it misclassified a job, [open an issue](https://github.com/Stooooooop/gh-macqueue/issues/new) with a public run or a redacted example. Please omit private logs and credentials.
 
 ## Development
 
