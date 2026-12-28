@@ -1,5 +1,5 @@
 name: MacQueue live diagnosis
-run-name: Inspect Swift job · first attempt complete
+run-name: Inspect Swift job · retry result and negative control
 on:
   push:
     branches: [demo/macqueue-report-20261228]
@@ -9,6 +9,17 @@ permissions:
   checks: read
 jobs:
   inspect:
+    name: Inspect ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS ARM retry
+            target: '52296342717'
+            expected: recovered
+          - label: Intel assertion failure
+            target: '52300611856'
+            expected: inspect-steps
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -16,7 +27,7 @@ jobs:
         uses: Stooooooop/gh-macqueue@2effe3df63b806e655c21a4cd4dccb54ffb5167a # v1.1.0
         id: diagnosis
         with:
-          run-id: '52296342717'
+          run-id: ${{ matrix.target }}
       - name: Install the extension from the public repository
         id: extension
         continue-on-error: true
@@ -35,7 +46,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_URL: https://github.com/Stooooooop/gh-macqueue/actions/runs/52296342717
+          RUN_URL: https://github.com/Stooooooop/gh-macqueue/actions/runs/${{ matrix.target }}
+          EXPECTED: ${{ matrix.expected }}
           EXTENSION: ${{ steps.extension.outcome }}
           DECISION: ${{ steps.diagnosis.outputs.decision }}
           CANDIDATE: ${{ steps.diagnosis.outputs.candidate-job-id }}
@@ -47,10 +59,12 @@ jobs:
           jq . "$RUNNER_TEMP/diagnosis.json"
           jq -e '.tasks == 1' "$RUNNER_TEMP/diagnosis.json"
           echo "Action decision: $DECISION"
+          test "$DECISION" = "$EXPECTED"
+          test -z "$CANDIDATE"
           if "${cli[@]}" rescue "$RUN_URL"; then
-            echo "Local preflight passed. No request sent."
-            test "$DECISION" = 'preflight'
-            test -n "$CANDIDATE"
-          else
-            echo "No automatic retry. Review the evidence above."
+            echo "Unexpected retry candidate"
+            exit 1
           fi
+          echo "Preflight declined as expected."
+          "${cli[@]}" scan "$RUN_URL" --out "$RUNNER_TEMP/incident.json"
+          jq -c '(.runs[].jobs[].correlation) = ""' "$RUNNER_TEMP/incident.json"
