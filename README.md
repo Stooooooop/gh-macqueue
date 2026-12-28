@@ -2,7 +2,7 @@
 
 **Did the macOS runner ever start?** MacQueue checks GitHub Actions jobs, attempts and Checks annotations before you spend time debugging a build that never ran.
 
-[简体中文](README.zh-CN.md) · [Action example](docs/macqueue.yml) · [Codex skill](skills/macqueue/SKILL.md) · [Evidence and limits](docs/evidence.md) · [MIT](LICENSE)
+[Latest downloads](https://github.com/Stooooooop/gh-macqueue/releases/latest) · [简体中文](README.zh-CN.md) · [Action example](docs/macqueue.yml) · [Codex skill](skills/macqueue/SKILL.md) · [Evidence and limits](docs/evidence.md) · [MIT](LICENSE)
 
 | Your situation | Start here |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Recurring Xcode delays across workflows | `gh macqueue audit OWNER/REPO --limit 10 --md recent.md` |
 | A failed workflow needs triage on every run | Add the [read-only GitHub Action](#github-action) |
 | You want the result in your own language | [Install the Codex skill](#codex) |
-| You have a snapshot or want an offline demo | Download and open [MacQueue.html](MacQueue.html) locally |
+| You have a snapshot or want an offline demo | Download [MacQueue.html](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) and open it locally |
 
 ## Try it in one minute
 
@@ -73,7 +73,7 @@ gh macqueue install-skill --user
 gh macqueue install-skill --project
 ```
 
-The destination is `~/.agents/skills/macqueue` or `.agents/skills/macqueue` in the current directory. You can also copy [skills/macqueue](skills/macqueue) as a complete folder. Start a fresh Codex session if discovery needs a refresh. Try these prompts.
+The destination is `~/.agents/skills/macqueue` or `.agents/skills/macqueue` in the current directory. You can also extract the skill ZIP from [Releases](https://github.com/Stooooooop/gh-macqueue/releases/latest) and copy the entire `macqueue` directory into `~/.agents/skills/`. Start a fresh Codex session if discovery needs a refresh. Try these prompts.
 
 > $macqueue Run the built-in demo. Explain why two tasks recovered and one still needs review.
 
@@ -83,7 +83,7 @@ The portable script includes the demo and only supports read operations against 
 
 ## GitHub Action
 
-Copy [docs/macqueue.yml](docs/macqueue.yml) to `.github/workflows/macqueue.yml` on your default branch and set `workflows` to your CI workflow's **name**. It can also be started manually with a numeric run ID in that repository. For production, replace `@main` with a reviewed full commit SHA.
+Copy [docs/macqueue.yml](docs/macqueue.yml) to `.github/workflows/macqueue.yml` on your default branch and set `workflows` to your CI workflow's **name**. It can also be started manually with a numeric run ID in that repository. For production, replace the version tag with a reviewed full commit SHA.
 
 ```yaml
 name: MacQueue diagnosis
@@ -100,7 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Stooooooop/gh-macqueue@main
+      - uses: Stooooooop/gh-macqueue@v1.1.0
         id: diagnosis
 ```
 

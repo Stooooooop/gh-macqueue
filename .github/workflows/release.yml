@@ -1,0 +1,33 @@
+name: Release downloads
+on:
+  release:
+    types: [published]
+permissions: {}
+jobs:
+  package:
+    if: github.repository == 'Stooooooop/gh-macqueue' && github.actor == github.repository_owner && !github.event.release.prerelease
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Attach the reviewed viewer and standalone skill
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          cd "$RUNNER_TEMP"
+          skill="macqueue-skill-${TAG#v}.zip"
+          git -C "$GITHUB_WORKSPACE" show HEAD:MacQueue.html > MacQueue.html
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --prefix=macqueue/ HEAD:skills/macqueue > "$skill"
+          unzip -t "$skill"
+          sha256sum MacQueue.html "$skill"
+          gh release upload "$TAG" MacQueue.html "$skill" --repo "$GITHUB_REPOSITORY"

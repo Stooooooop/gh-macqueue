@@ -1,12 +1,12 @@
 # MacQueue 1.1
 
-[English](README.md) · [完整工作流示例](docs/macqueue.yml) · [判断规则及案例来源](docs/evidence.md) · [MIT](LICENSE)
+[下载最新版本](https://github.com/Stooooooop/gh-macqueue/releases/latest) · [English](README.md) · [完整工作流示例](docs/macqueue.yml) · [判断规则及案例来源](docs/evidence.md) · [MIT](LICENSE)
 
 面向 GitHub Actions 的本地 macOS 构建诊断工具。它读取作业和检查批注，把未分配机器、实际执行异常、其他取消和证据不足的任务分开。无需安装服务或申请大模型密钥。
 
 | 使用场景 | 入口 |
 | --- | --- |
-| 打开就看，不想安装 | 下载 [MacQueue.html](MacQueue.html) 后双击打开 |
+| 打开就看，不想安装 | 下载 [MacQueue.html](https://github.com/Stooooooop/gh-macqueue/releases/latest/download/MacQueue.html) 后双击打开 |
 | 日常排查自己的构建 | 安装 GitHub CLI 扩展，运行 `gh macqueue scan` |
 | 在对话中排查 | 安装 [Codex Skill](skills/macqueue/SKILL.md) 后调用 `$macqueue` |
 | 每次 CI 结束后自动给建议 | 复制 [Action 工作流](docs/macqueue.yml) |
@@ -42,7 +42,7 @@ gh macqueue install-skill --user
 gh macqueue install-skill --project
 ```
 
-也可以直接复制完整的 [skills/macqueue](skills/macqueue) 文件夹。安装后若没有自动识别，重新打开 Codex 会话。可以这样试用。
+也可以在[版本发布页](https://github.com/Stooooooop/gh-macqueue/releases/latest)单独下载 Skill 压缩包，将解压出的 `macqueue` 目录复制到 `~/.agents/skills/`。安装后若没有自动识别，重新打开 Codex 会话。可以这样试用。
 
 > $macqueue 回放内置案例，解释哪些任务后来恢复了，哪些还需要人工核对。
 
@@ -53,7 +53,7 @@ Skill 自带只读脚本，联网时仍需登录 GitHub CLI。它会给出证据
 ## 接入 GitHub Action
 
 1. 将 [docs/macqueue.yml](docs/macqueue.yml) 复制到目标仓库默认分支的 `.github/workflows/macqueue.yml`。
-2. 将 `workflows: ["CI"]` 中的 CI 改成需要监控的工作流顶层 `name`。正式使用时建议将 `@main` 固定为审核过的完整提交 SHA。
+2. 将 `workflows: ["CI"]` 中的 CI 改成需要监控的工作流顶层 `name`。正式使用时建议将 `@v1.1.0` 固定为审核过的完整提交 SHA。
 3. 等待目标工作流结束，也可在 Actions 页手动启动诊断，填入本仓库的运行 ID。
 4. 打开 MacQueue diagnosis 的 Summary，查看当前结论、作业链接、步骤数和 Checks 覆盖情况。
 

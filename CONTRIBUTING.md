@@ -18,3 +18,7 @@ Commit generated changes to `MacQueue.html` and `skills/macqueue/scripts/macqueu
 When changing the viewer, open the generated file locally, try both example files and exercise the report and snapshot downloads. DOM tests do not measure browser layout. When changing the skill, check that a project install still works outside this checkout.
 
 Only share synthetic or public, reviewed reproductions. See [Security and privacy](SECURITY.md) for sensitive issues. Contributions are accepted under the [MIT license](LICENSE).
+
+## Maintainer downloads
+
+The separate `Release downloads` workflow runs only on a stable release published by the owner of the upstream repository. It reads the tagged commit and attaches the existing HTML and the skill folder as a ZIP. Its packaging job needs Contents write access to attach files. It never replaces existing assets. The diagnostic Action and the workflow copied by consumers use read access only.

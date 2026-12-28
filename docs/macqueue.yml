@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # For production, pin this reference to a reviewed full commit SHA.
-      - uses: Stooooooop/gh-macqueue@main
+      - uses: Stooooooop/gh-macqueue@v1.1.0
         id: macqueue
         with:
           run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
